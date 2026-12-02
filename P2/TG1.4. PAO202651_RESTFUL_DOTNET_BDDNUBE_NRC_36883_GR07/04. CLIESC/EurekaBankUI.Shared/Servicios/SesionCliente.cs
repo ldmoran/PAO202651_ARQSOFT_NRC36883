@@ -48,8 +48,25 @@ namespace ec.edu.monster.Cliente.Servicios
 
         public Task<Res<List<string>>> Tipos() => cliente.Tipos();
 
+        /// <summary>Reenvia una llamada del mashup al servidor. Sin sesion iniciada responde 401.</summary>
+        public async Task<(int Estado, byte[] Cuerpo, string Tipo)> Reenviar(HttpMethod metodo, string ruta, string? cuerpoJson)
+        {
+            if (!HaySesion)
+                return (401, System.Text.Encoding.UTF8.GetBytes("{\"codigo\":-1,\"mensaje\":\"Inicie sesión para continuar\"}"), "application/json");
+            return await cliente.Reenviar(metodo, ruta, cuerpoJson);
+        }
+
+        /// <summary>URL base del servidor (para pedir imagenes de QR directamente).</summary>
+        public string UrlBase => UrlServidor.TrimEnd('/');
+
         public Task<Res<string>> Registrar(string tipo, string origen, string? destino, decimal importe) =>
             cliente.Registrar(tipo, origen, destino, importe);
+    }
+
+    /// <summary>Enlaces extra del menu del panel. Solo el cliente web los registra (mashup); desktop y movil no ven nada nuevo.</summary>
+    public class EnlacesMenu
+    {
+        public List<(string Texto, string Ruta)> Enlaces { get; } = new();
     }
 
     public static class RegistroServicios

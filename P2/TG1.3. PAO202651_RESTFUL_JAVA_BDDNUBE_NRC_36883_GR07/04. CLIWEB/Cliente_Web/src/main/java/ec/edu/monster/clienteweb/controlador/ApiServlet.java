@@ -15,6 +15,7 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Controlador del cliente web. El navegador solo habla con este servlet (JSON); el servlet llama a la API REST
@@ -41,7 +42,13 @@ public class ApiServlet extends HttpServlet {
                 case "cuentas" -> escribir(resp, 200, cliente(req).cuentas());
                 case "movimientos" -> escribir(resp, 200, cliente(req).movimientos(req.getParameter("cuenta")));
                 case "tipos" -> escribir(resp, 200, cliente(req).tipos());
-                default -> escribir(resp, 404, mensaje(false, "Recurso no encontrado"));
+                default -> {
+                    if (RUTAS_MASHUP.matcher(ruta).matches()) {
+                        reenviar(req, resp, "GET", ruta, null);
+                    } else {
+                        escribir(resp, 404, mensaje(false, "Recurso no encontrado"));
+                    }
+                }
             }
         } catch (SinSesion e) {
             escribir(resp, 401, mensaje(false, "Sesión no iniciada"));
@@ -82,6 +89,7 @@ public class ApiServlet extends HttpServlet {
                             cuerpo.path("tipo").asText(""), importe);
                     escribir(resp, r.ok() ? 200 : 422, mensaje(r.ok(), r.mensaje()));
                 }
+                case "pagos-qr" -> reenviar(req, resp, "POST", ruta, cuerpo.toString());
                 default -> escribir(resp, 404, mensaje(false, "Recurso no encontrado"));
             }
         } catch (SinSesion e) {
@@ -89,6 +97,21 @@ public class ApiServlet extends HttpServlet {
         } catch (ErrorServicio e) {
             escribir(resp, 502, mensaje(false, e.getMessage()));
         }
+    }
+
+    /** Rutas del mashup que el servlet reenvia a la API REST (lista cerrada: nada mas se puede pedir por aqui). */
+    static final Pattern RUTAS_MASHUP = Pattern.compile(
+            "conversion(/monedas)?|agencias|establecimientos|pagos-qr|qr/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}(/png)?");
+
+    /** Pasa la llamada a la API REST y devuelve al navegador el mismo estado, tipo y cuerpo. Exige sesion iniciada. */
+    private void reenviar(HttpServletRequest req, HttpServletResponse resp, String metodo, String ruta, String cuerpo) throws IOException {
+        RestClient c = cliente(req);
+        String consulta = req.getQueryString();
+        RestClient.Cruda r = c.reenviar(metodo, consulta == null ? ruta : ruta + "?" + consulta, cuerpo);
+        resp.setStatus(r.estado());
+        resp.setContentType(r.tipo());
+        resp.setHeader("Cache-Control", "no-store");
+        resp.getOutputStream().write(r.cuerpo());
     }
 
     private void login(HttpServletRequest req, HttpServletResponse resp, JsonNode cuerpo) throws IOException {

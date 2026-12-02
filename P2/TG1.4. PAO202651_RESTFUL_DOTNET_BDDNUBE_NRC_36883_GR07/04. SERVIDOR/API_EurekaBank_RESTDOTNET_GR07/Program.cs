@@ -41,6 +41,7 @@ app.MapGet("/", () => Results.Content(
       <li>GET /api/movimientos?cuenta=00100001</li>
       <li>GET /api/movimientos/tipos</li>
       <li>POST /api/movimientos</li>
+      <li>Mashup: GET /api/conversion, GET /api/agencias, GET /api/establecimientos, GET /api/qr/{token}, POST y GET /api/pagos-qr</li>
     </ul></body></html>
     """, "text/html"));
 

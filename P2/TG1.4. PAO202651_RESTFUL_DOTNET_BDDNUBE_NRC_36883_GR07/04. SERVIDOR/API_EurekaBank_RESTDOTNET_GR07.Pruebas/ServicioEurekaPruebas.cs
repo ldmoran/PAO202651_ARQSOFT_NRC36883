@@ -11,10 +11,11 @@ namespace API_EurekaBank_RESTDOTNET_GR07.Pruebas
         private const string Maestra = "Server=localhost;Database=master;Integrated Security=True;TrustServerCertificate=True";
         private readonly string nombre = "eurekabank_prueba_" + Guid.NewGuid().ToString("N")[..8];
 
-        public BaseTemporal()
+        public BaseTemporal(bool conMashup = false)
         {
             Ejecutar(Maestra, $"CREATE DATABASE [{nombre}]");
-            foreach (var script in new[] { "01_CrearBaseYTablas.sql", "02_CargaDatos.sql" })
+            var scripts = conMashup ? new[] { "01_CrearBaseYTablas.sql", "02_CargaDatos.sql", "03_Mashup.sql" } : new[] { "01_CrearBaseYTablas.sql", "02_CargaDatos.sql" };
+            foreach (var script in scripts)
             {
                 var texto = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "BDD", script));
                 // los scripts apuntan a "eurekabank": se redirigen a la base temporal

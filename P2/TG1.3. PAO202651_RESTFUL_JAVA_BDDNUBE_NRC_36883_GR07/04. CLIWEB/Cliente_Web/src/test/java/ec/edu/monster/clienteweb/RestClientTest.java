@@ -50,6 +50,14 @@ class RestClientTest {
                         + "\"importe\":1000.00,\"saldoActual\":7000.00,\"nombreCliente\":\"Coronel Castillo, Eric\"}]");
             }
         });
+        servidor.createContext("/api/pagos-qr", ex -> {
+            ultimoCuerpo = ex.getRequestMethod() + " " + new String(ex.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+            responder(ex, 422, "{\"codigo\":-1,\"mensaje\":\"Saldo insuficiente\"}");
+        });
+        servidor.createContext("/api/conversion", ex -> {
+            ultimoCuerpo = ex.getRequestURI().toString();
+            responder(ex, 200, "{\"resultado\":350.00}");
+        });
         servidor.createContext("/api/falla", ex -> responder(ex, 500, "{\"codigo\":-1,\"mensaje\":\"Error interno del servidor\"}"));
         servidor.start();
         cliente = new RestClient("http://127.0.0.1:" + servidor.getAddress().getPort() + "/api");
@@ -106,5 +114,17 @@ class RestClientTest {
         ErrorServicio e500 = assertThrows(ErrorServicio.class,
                 () -> new RestClient("http://127.0.0.1:" + servidor.getAddress().getPort() + "/api/falla/").cuentas());
         assertEquals("Error interno del servidor", e500.getMessage());
+    }
+
+    @Test
+    void reenviarConservaEstadoYCuerpoDelServidor() {
+        RestClient.Cruda get = cliente.reenviar("GET", "conversion?de=USD&a=PEN&monto=100", null);
+        assertEquals(200, get.estado());
+        assertEquals("{\"resultado\":350.00}", new String(get.cuerpo(), StandardCharsets.UTF_8));
+        assertEquals("/api/conversion?de=USD&a=PEN&monto=100", ultimoCuerpo);
+
+        RestClient.Cruda post = cliente.reenviar("POST", "pagos-qr", "{\"monto\":5}");
+        assertEquals(422, post.estado());
+        assertEquals("POST {\"monto\":5}", ultimoCuerpo);
     }
 }

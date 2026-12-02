@@ -90,6 +90,33 @@ public class RestClient {
         throw errorDe(r);
     }
 
+    /** Respuesta tal cual la dio el servidor (estado, cuerpo y tipo de contenido): se usa para reenviar el mashup al navegador. */
+    public record Cruda(int estado, byte[] cuerpo, String tipo) {
+    }
+
+    /**
+     * Reenvia una llamada del mashup (conversion, agencias, QR, pagos) al servidor sin interpretarla.
+     * "ruta" ya incluye la cadena de consulta si la hay; "cuerpoJson" solo se usa en POST.
+     */
+    public Cruda reenviar(String metodo, String ruta, String cuerpoJson) {
+        HttpRequest.Builder request = HttpRequest.newBuilder(URI.create(baseUrl + ruta)).timeout(Duration.ofSeconds(20));
+        if ("POST".equals(metodo)) {
+            request.header("Content-Type", "application/json; charset=utf-8")
+                    .POST(HttpRequest.BodyPublishers.ofString(cuerpoJson == null ? "{}" : cuerpoJson));
+        } else {
+            request.GET();
+        }
+        try {
+            HttpResponse<byte[]> resp = http.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
+            return new Cruda(resp.statusCode(), resp.body(), resp.headers().firstValue("Content-Type").orElse("application/json"));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new ErrorServicio("Se canceló la consulta al servidor");
+        } catch (IOException | IllegalArgumentException e) {
+            throw new ErrorServicio("No se pudo conectar con el servidor");
+        }
+    }
+
     // ------------------------------------------------------------------ HTTP
     private record Respuesta(int estado, JsonNode json) {
     }

@@ -115,6 +115,27 @@ namespace ec.edu.monster.Cliente.Modelos
             return r.Valor!.Codigo == 1 ? Res<string>.Bien(r.Valor.Mensaje) : Res<string>.Mal(r.Valor.Mensaje);
         }
 
+        /// <summary>
+        /// Reenvia tal cual una llamada al servidor y devuelve estado, cuerpo y tipo (JSON o imagen). Lo usa el mashup
+        /// (conversion, pagos con QR, agencias) del cliente web, que habla con el navegador en JSON.
+        /// </summary>
+        public async Task<(int Estado, byte[] Cuerpo, string Tipo)> Reenviar(HttpMethod metodo, string ruta, string? cuerpoJson)
+        {
+            using var peticion = new HttpRequestMessage(metodo, $"{Url}/{ruta}");
+            if (cuerpoJson != null) peticion.Content = new StringContent(cuerpoJson, System.Text.Encoding.UTF8, "application/json");
+            try
+            {
+                using var respuesta = await http.SendAsync(peticion);
+                var bytes = await respuesta.Content.ReadAsByteArrayAsync();
+                return ((int)respuesta.StatusCode, bytes, respuesta.Content.Headers.ContentType?.MediaType ?? "application/json");
+            }
+            catch (Exception e) when (e is HttpRequestException or TaskCanceledException)
+            {
+                var mensaje = JsonSerializer.Serialize(new { codigo = -1, mensaje = $"No se pudo conectar con el servidor ({Url}). Verifique que esté en ejecución." });
+                return (503, System.Text.Encoding.UTF8.GetBytes(mensaje), "application/json");
+            }
+        }
+
         // ---------------- HTTP + JSON ----------------
 
         private record Llamada<T>(T? Valor, string? Error);

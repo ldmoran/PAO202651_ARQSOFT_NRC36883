@@ -1,4 +1,5 @@
 using ClienteWeb.Components;
+using ec.edu.monster.Cliente.Modelos;
 using ec.edu.monster.Cliente.Servicios;
 
 // Cliente web de "Conversion de Unidades Monster" (Blazor Server). El navegador nunca habla SOAP
@@ -20,6 +21,13 @@ builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
 builder.Services.AgregarClienteEureka();
 
+// Enlaces del mashup en el menu del panel (el escritorio y el movil no los registran).
+var enlaces = new EnlacesMenu();
+enlaces.Enlaces.Add(("Conversión", "/mashup/conversion"));
+enlaces.Enlaces.Add(("Pago QR", "/mashup/pago"));
+enlaces.Enlaces.Add(("Agencias", "/mashup/agencias"));
+builder.Services.AddSingleton(enlaces);
+
 var app = builder.Build();
 
 if (!app.Environment.IsDevelopment())
@@ -34,5 +42,14 @@ app.MapStaticAssets();
 app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddAdditionalAssemblies(typeof(SesionCliente).Assembly);
+
+// Imagen PNG del QR de un establecimiento (no lleva datos del usuario, solo el codigo publico del comercio).
+app.MapGet("/mashup/qr/{token}/png", async (string token) =>
+{
+    if (!System.Text.RegularExpressions.Regex.IsMatch(token, "^[0-9a-fA-F-]{36}$")) return Results.NotFound();
+    var (doc, error) = await new SoapClient(SoapClient.UrlConfigurada()).Operacion("imagenQr", ("codigo", token));
+    var b64 = doc?.Descendants().FirstOrDefault(e => e.Name.LocalName == "png")?.Value.Trim();
+    return error != null || string.IsNullOrEmpty(b64) ? Results.NotFound() : Results.File(Convert.FromBase64String(b64), "image/png");
+});
 
 app.Run();

@@ -1,4 +1,5 @@
-// Panel de EurekaBank: Cuentas, Movimientos y Operar (mismo diseno de TG1.2).
+// Panel de EurekaBank: Cuentas, Movimientos y Operar (mismo diseno de TG1.2) y, del mashup, Conversion, Pago QR y Agencias (js/mashup.js).
+const SECCIONES_MASHUP = ["conversion", "pago", "agencias"];
 const cont = document.getElementById("contenido");
 let seccion = 0;
 let cuentas = [];
@@ -47,7 +48,7 @@ async function cargarMovimientos() {
 async function ir(i) {
   seccion = i;
   avisar("", "");
-  if (i === 1) await cargarMovimientos(); else await cargarCuentas();
+  if (i === 1) await cargarMovimientos(); else if (i < 3) await cargarCuentas();
   pintar();
 }
 
@@ -170,6 +171,10 @@ function vistaOperar() {
 function pintar() {
   document.querySelectorAll(".eb-nav").forEach((b) => b.classList.toggle("activo", Number(b.dataset.seccion) === seccion));
   cont.replaceChildren();
+  if (seccion >= 3) {
+    EurekaMashup.montar(cont, SECCIONES_MASHUP[seccion - 3], { api, base: "api/", sesionTermino: () => irA("index.html") });
+    return;
+  }
   if (aviso.texto) {
     const a = el("div", "eb-aviso " + aviso.clase, aviso.texto);
     a.setAttribute("role", "status");

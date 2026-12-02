@@ -98,6 +98,16 @@ namespace ec.edu.monster.Cliente.Modelos
             return codigo == "1" ? Res<string>.Bien(mensaje) : Res<string>.Mal(mensaje);
         }
 
+        /// <summary>
+        /// Llama a cualquier operacion del contrato y devuelve el XML de la respuesta (o el mensaje de error). Lo usa el mashup
+        /// (conversion, pagos con QR, agencias) del cliente web.
+        /// </summary>
+        public async Task<(XDocument? Doc, string? Error)> Operacion(string operacion, params (string Nombre, string? Valor)[] parametros)
+        {
+            var r = await Llamar(operacion, parametros);
+            return (r.Doc, r.Error);
+        }
+
         // ---------------- SOAP ----------------
 
         private record Llamada(XDocument? Doc, string? Error);

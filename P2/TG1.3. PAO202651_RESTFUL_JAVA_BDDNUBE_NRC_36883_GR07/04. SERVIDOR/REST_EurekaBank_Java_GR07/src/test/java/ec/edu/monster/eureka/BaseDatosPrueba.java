@@ -29,10 +29,19 @@ public final class BaseDatosPrueba {
     }
 
     public static FuenteDatos crear(String nombre) throws SQLException {
+        return crear(nombre, "02_CrearBaseYTablas.sql", "03_CargaDatos.sql");
+    }
+
+    /** Igual que {@link #crear} pero ademas con las tablas y datos del mashup (04_Mashup.sql). */
+    public static FuenteDatos crearConMashup(String nombre) throws SQLException {
+        return crear(nombre, "02_CrearBaseYTablas.sql", "03_CargaDatos.sql", "04_Mashup.sql");
+    }
+
+    private static FuenteDatos crear(String nombre, String... scripts) throws SQLException {
         String url = "jdbc:h2:mem:" + nombre + ";MODE=MySQL;DB_CLOSE_DELAY=-1";
         FuenteDatos fuente = () -> DriverManager.getConnection(url, "sa", "");
         try (Connection cn = fuente.obtenerConexion(); Statement st = cn.createStatement()) {
-            for (String archivo : new String[] {"02_CrearBaseYTablas.sql", "03_CargaDatos.sql"}) {
+            for (String archivo : scripts) {
                 for (String sentencia : sentencias(BDD.resolve(archivo))) {
                     st.execute(sentencia);
                 }

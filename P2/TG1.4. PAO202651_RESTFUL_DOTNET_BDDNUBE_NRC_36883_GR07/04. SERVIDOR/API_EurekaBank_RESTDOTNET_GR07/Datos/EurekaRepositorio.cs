@@ -13,7 +13,7 @@ namespace ec.edu.monster.eureka.Datos
 
         public EurekaRepositorio(IFuenteDatos fuente) => this.fuente = fuente;
 
-        private static DbCommand Cmd(DbConnection cn, string sql, DbTransaction? tx = null, params (string, object?)[] ps)
+        internal static DbCommand Cmd(DbConnection cn, string sql, DbTransaction? tx = null, params (string, object?)[] ps)
         {
             var c = cn.CreateCommand();
             c.CommandText = sql;
@@ -113,7 +113,7 @@ namespace ec.edu.monster.eureka.Datos
             Mover(new[] { new Paso(origen, "009", false, destino), new Paso(destino, "008", true, origen) }, importe, empleado);
         }
 
-        private record Paso(string Cuenta, string Tipo, bool Ingreso, string? Referencia);
+        internal record Paso(string Cuenta, string Tipo, bool Ingreso, string? Referencia);
 
         /// <summary>Aplica todos los pasos o ninguno.</summary>
         private void Mover(IEnumerable<Paso> pasos, decimal importe, string empleado)
@@ -136,7 +136,7 @@ namespace ec.edu.monster.eureka.Datos
             }
         }
 
-        private static void Aplicar(DbConnection cn, DbTransaction tx, Paso p, decimal importe, string empleado)
+        internal static void Aplicar(DbConnection cn, DbTransaction tx, Paso p, decimal importe, string empleado)
         {
             decimal saldo;
             int contador;

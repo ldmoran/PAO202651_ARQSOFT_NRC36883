@@ -10,6 +10,7 @@ namespace API_EurekaBank_RESTDOTNET_GR07.Pruebas
     /// Arranca la API REST completa (ASP.NET Core) sobre una base SQL Server temporal creada con los scripts reales y le habla
     /// por HTTP/JSON, como lo hacen los clientes.
     /// </summary>
+    [Collection("rest")]
     public sealed class RestExtremoAExtremoPruebas : IDisposable
     {
         private readonly BaseTemporal bd = new();

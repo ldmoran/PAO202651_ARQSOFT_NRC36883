@@ -32,6 +32,17 @@
             <version>8.4.0</version>
         </dependency>
         <!-- Pruebas -->
+        <!-- ZXing: genera la imagen PNG del codigo QR de cada establecimiento -->
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>core</artifactId>
+            <version>3.5.3</version>
+        </dependency>
+        <dependency>
+            <groupId>com.google.zxing</groupId>
+            <artifactId>javase</artifactId>
+            <version>3.5.3</version>
+        </dependency>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>

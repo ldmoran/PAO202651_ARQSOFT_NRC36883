@@ -48,8 +48,18 @@ namespace ec.edu.monster.Cliente.Servicios
 
         public Task<Res<List<string>>> Tipos() => cliente.Tipos();
 
+        /// <summary>Llama a una operacion del mashup. Sin sesion iniciada devuelve el error "SIN_SESION".</summary>
+        public Task<(System.Xml.Linq.XDocument? Doc, string? Error)> Operacion(string operacion, params (string Nombre, string? Valor)[] parametros) =>
+            HaySesion ? cliente.Operacion(operacion, parametros) : Task.FromResult<(System.Xml.Linq.XDocument?, string?)>((null, "SIN_SESION"));
+
         public Task<Res<string>> Registrar(string tipo, string origen, string? destino, decimal importe) =>
             cliente.Registrar(tipo, origen, destino, importe);
+    }
+
+    /// <summary>Enlaces extra del menu del panel. Solo el cliente web los registra (mashup); desktop y movil no ven nada nuevo.</summary>
+    public class EnlacesMenu
+    {
+        public List<(string Texto, string Ruta)> Enlaces { get; } = new();
     }
 
     public static class RegistroServicios

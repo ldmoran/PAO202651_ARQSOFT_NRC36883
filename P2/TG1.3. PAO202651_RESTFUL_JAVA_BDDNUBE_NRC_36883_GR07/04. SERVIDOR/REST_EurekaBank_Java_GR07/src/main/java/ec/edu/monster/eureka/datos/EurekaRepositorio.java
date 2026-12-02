@@ -20,7 +20,7 @@ public class EurekaRepositorio {
     public record Credencial(String usuario, String codEmpleado, String sal, String claveHash, String estado) {
     }
 
-    private record Paso(String cuenta, String tipo, boolean ingreso, String referencia) {
+    record Paso(String cuenta, String tipo, boolean ingreso, String referencia) {
     }
 
     private final FuenteDatos fuente;
@@ -144,7 +144,7 @@ public class EurekaRepositorio {
         }
     }
 
-    private static void aplicar(Connection cn, Paso p, BigDecimal importe, String empleado) throws SQLException {
+    static void aplicar(Connection cn, Paso p, BigDecimal importe, String empleado) throws SQLException {
         BigDecimal saldo;
         int contador;
         try (PreparedStatement ps = cn.prepareStatement("SELECT saldo, contador_mov, estado FROM cuenta WHERE cod_cuenta = ? FOR UPDATE")) {

@@ -10,8 +10,11 @@ import jakarta.servlet.http.HttpSession;
 import java.io.IOException;
 import java.util.List;
 
-/** Controlador unico del cliente web: recibe la peticion, llama al servicio SOAP y arma la pagina. */
-@WebServlet(urlPatterns = {"/index", "/cuentas", "/movimientos", "/operar", "/salir"})
+/**
+ * Controlador unico del cliente web: recibe la peticion, llama al servicio SOAP y arma la pagina. Las paginas del mashup
+ * (conversion, pago QR, agencias) solo llevan el marco: su contenido lo dibuja js/mashup.js con los datos de /mashup/*.
+ */
+@WebServlet(urlPatterns = {"/index", "/cuentas", "/movimientos", "/operar", "/conversion", "/pagoqr", "/agencias", "/salir"})
 public class ControladorWeb extends HttpServlet {
 
     private String urlServicio;
@@ -67,6 +70,9 @@ public class ControladorWeb extends HttpServlet {
                 html = switch (pagina) {
                     case "/movimientos" -> movimientos(req, ruta, usuario, servicio);
                     case "/operar" -> operar(req, ruta, usuario, servicio, post);
+                    case "/conversion" -> Vistas.mashup(ruta, "Conversión", usuario, "conversion");
+                    case "/pagoqr" -> Vistas.mashup(ruta, "Pago QR", usuario, "pago");
+                    case "/agencias" -> Vistas.mashup(ruta, "Agencias", usuario, "agencias");
                     default -> Vistas.pagina(ruta, "Cuentas", usuario, "", false, Vistas.cuentas(ruta, servicio.cuentas()));
                 };
             }

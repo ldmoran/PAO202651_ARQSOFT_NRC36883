@@ -157,6 +157,11 @@ public class EurekaSoap {
                 mensaje == null ? "" : mensaje.getTextContent().trim());
     }
 
+    /** Llama cualquier operacion del servicio y devuelve el elemento "...Response" (lo usa el mashup del cliente web). */
+    public Element operacion(String operacion, String parametrosXml) {
+        return llamar(operacion, parametrosXml);
+    }
+
     // ---------- transporte y XML ----------
 
     private Element llamar(String operacion, String parametros) {

@@ -46,17 +46,34 @@ public final class Vistas {
         return sb.toString();
     }
 
+    /** Pagina del mashup: el marco de siempre y un contenedor que js/mashup.js llena (conversion, pago o agencias). */
+    public static String mashup(String ruta, String actual, String usuario, String seccion) {
+        String contenedor = "<div id=\"mashup\" data-seccion=\"" + e(seccion) + "\" data-base=\"" + e(ruta) + "/mashup/\" data-inicio=\"" + e(ruta) + "/index\"></div>"
+                + "<script src=\"" + ruta + "/lib/leaflet/leaflet.js\"></script><script src=\"" + ruta + "/lib/html5-qrcode/html5-qrcode.min.js\"></script>"
+                + "<script src=\"" + ruta + "/js/mashup.js\"></script><script src=\"" + ruta + "/js/mashup-pagina.js\"></script>";
+        return marco(ruta, actual, usuario, "", false, contenedor, false, "<link rel=\"stylesheet\" href=\"" + ruta + "/lib/leaflet/leaflet.css\">"
+                + "<link rel=\"stylesheet\" href=\"" + ruta + "/css/mashup.css\">");
+    }
+
     public static String pagina(String ruta, String actual, String usuario, String mensaje, boolean error, String contenido) {
-        StringBuilder sb = new StringBuilder(cabeza(ruta, actual));
+        return marco(ruta, actual, usuario, mensaje, error, contenido, true, "");
+    }
+
+    private static String marco(String ruta, String actual, String usuario, String mensaje, boolean error, String contenido, boolean conTitulo, String extraCabeza) {
+        StringBuilder sb = new StringBuilder(cabeza(ruta, actual).replace("</head>", extraCabeza + "</head>"));
         sb.append("<div class=\"app\"><aside class=\"menu\"><div class=\"marca\"><span class=\"icono\"><svg viewBox=\"0 0 24 24\" fill=\"none\" ")
                 .append("stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10l9-6 9 6M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18\"/></svg></span>")
                 .append("<div><strong>EurekaBank</strong><small>Banca en línea</small></div></div><nav>");
-        for (String[] item : new String[][] {{"cuentas", "Cuentas"}, {"movimientos", "Movimientos"}, {"operar", "Operar"}}) {
+        for (String[] item : new String[][] {{"cuentas", "Cuentas"}, {"movimientos", "Movimientos"}, {"operar", "Operar"},
+            {"conversion", "Conversión"}, {"pagoqr", "Pago QR"}, {"agencias", "Agencias"}}) {
             sb.append("<a href=\"").append(ruta).append('/').append(item[0]).append("\"")
                     .append(item[1].equals(actual) ? " class=\"activo\"" : "").append('>').append(item[1]).append("</a>");
         }
         sb.append("</nav><div class=\"pie\"><div class=\"usuario\">").append(e(usuario)).append("</div><a class=\"salir\" href=\"")
-                .append(ruta).append("/salir\">Cerrar sesión</a></div></aside><section class=\"contenido\"><h2>").append(e(actual)).append("</h2>");
+                .append(ruta).append("/salir\">Cerrar sesión</a></div></aside><section class=\"contenido\">");
+        if (conTitulo) {
+            sb.append("<h2>").append(e(actual)).append("</h2>");
+        }
         if (mensaje != null && !mensaje.isEmpty()) {
             sb.append("<p class=\"aviso ").append(error ? "error" : "exito").append("\">").append(e(mensaje)).append("</p>");
         }

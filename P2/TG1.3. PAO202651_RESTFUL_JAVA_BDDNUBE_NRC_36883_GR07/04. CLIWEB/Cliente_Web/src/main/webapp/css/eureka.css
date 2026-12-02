@@ -56,3 +56,8 @@
   .eb-salir { width: auto; padding: .4rem .7rem; font-size: .8rem; }
   .eb-contenido { padding: 16px 14px 30px; }
 }
+
+/* Con 6 opciones en el menu inferior (mashup) en pantallas muy angostas */
+@media (max-width: 520px) {
+  .eb-nav { font-size: .75rem; padding: 10px 2px; }
+}

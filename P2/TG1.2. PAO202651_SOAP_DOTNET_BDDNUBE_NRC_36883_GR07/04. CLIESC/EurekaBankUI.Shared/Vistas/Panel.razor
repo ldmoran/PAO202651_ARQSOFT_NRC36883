@@ -2,6 +2,7 @@
 @using System.Globalization
 @inject SesionCliente Sesion
 @inject NavigationManager Navegacion
+@inject IServiceProvider Servicios
 @implements IDisposable
 
 <PageTitle>EurekaBank</PageTitle>
@@ -13,6 +14,10 @@
             <button type="button" class="eb-nav @Clase(0)" @onclick="() => Ir(0)">Cuentas</button>
             <button type="button" class="eb-nav @Clase(1)" @onclick="() => Ir(1)">Movimientos</button>
             <button type="button" class="eb-nav @Clase(2)" @onclick="() => Ir(2)">Operar</button>
+            @foreach (var e in extras)
+            {
+                <button type="button" class="eb-nav" @onclick="() => Navegacion.NavigateTo(e.Ruta)">@e.Texto</button>
+            }
         </nav>
         <div class="eb-pie">
             <div class="eb-usuario">@Sesion.Usuario</div>
@@ -115,6 +120,7 @@
 
 @code {
     private int seccion;
+    private IReadOnlyList<(string Texto, string Ruta)> extras = Array.Empty<(string, string)>();
     private List<Cuenta> cuentas = new();
     private List<Movimiento> movimientos = new();
     private List<string> tipos = new() { "DEPOSITO", "RETIRO", "TRANSFERENCIA" };
@@ -138,6 +144,7 @@
             Navegacion.NavigateTo("");
             return;
         }
+        extras = (Servicios.GetService(typeof(EnlacesMenu)) as EnlacesMenu)?.Enlaces ?? (IReadOnlyList<(string, string)>)Array.Empty<(string, string)>();
         await CargarCuentas();
         var t = await Sesion.Tipos();
         if (t.Ok && t.Datos!.Count > 0)

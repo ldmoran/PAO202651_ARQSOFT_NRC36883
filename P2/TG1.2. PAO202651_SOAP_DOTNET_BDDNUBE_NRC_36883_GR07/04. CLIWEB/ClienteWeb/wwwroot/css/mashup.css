@@ -1,0 +1,86 @@
+/* Mashup de EurekaBank (conversion, pago con QR, agencias). Autocontenido: no depende de las clases del resto de la pagina.
+   Colores: azul marino del banco con acento dorado. Responsive: una columna en el celular, dos desde 900 px. */
+.mk-raiz {
+  --mk-nv: #0b2a4a; --mk-az: #0f5c99; --mk-oro: #f2b01e; --mk-bd: #d5dde8; --mk-ok: #1b7f3b; --mk-mal: #c0392b; --mk-tx: #1c2b3a; --mk-suave: #5d6c7e;
+  color: var(--mk-tx); font-size: 1rem;
+}
+.mk-raiz h2 { margin: 0 0 16px; color: var(--mk-nv); font-size: 1.6rem; }
+.mk-raiz h3 { margin: 18px 0 10px; color: var(--mk-nv); font-size: 1.1rem; }
+.mk-raiz h4 { margin: 0 0 8px; color: var(--mk-nv); }
+.mk-raiz label { display: block; margin: 14px 0 6px; font-weight: 600; color: var(--mk-nv); }
+.mk-raiz select, .mk-raiz input:not([type="radio"]):not([type="file"]) {
+  width: 100%; min-height: 44px; padding: 8px 12px; border: 1.5px solid var(--mk-bd); border-radius: 10px; background: #fff; font: inherit; color: inherit;
+}
+.mk-raiz select:focus-visible, .mk-raiz input:focus-visible, .mk-raiz button:focus-visible, .mk-raiz .mk-boton-etiqueta:focus-visible { outline: 3px solid var(--mk-oro); outline-offset: 2px; }
+.mk-raiz button, .mk-boton-etiqueta { min-height: 44px; padding: 8px 18px; border-radius: 10px; font: inherit; font-weight: 700; cursor: pointer; border: 0; }
+.mk-principal { background: var(--mk-oro); color: var(--mk-nv); margin-top: 18px; }
+.mk-principal:hover:not(:disabled) { background: #e0a010; }
+.mk-sec { background: #fff; color: var(--mk-az); border: 1.5px solid var(--mk-az) !important; display: inline-flex; align-items: center; justify-content: center; }
+.mk-sec:hover:not(:disabled) { background: #e6f0fa; }
+.mk-raiz button:disabled { opacity: .55; cursor: not-allowed; }
+.mk-raiz button:active:not(:disabled) { transform: scale(.98); }
+.mk-boton-etiqueta { margin: 0 !important; font-weight: 700 !important; color: var(--mk-az) !important; }
+.mk-oculto { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.mk-fila { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.mk-fila > div { flex: 1 1 160px; }
+.mk-suave { color: var(--mk-suave); }
+.mk-der { text-align: right; font-variant-numeric: tabular-nums; }
+
+.mk-doble { display: grid; gap: 20px; align-items: start; }
+.mk-form { background: #fff; border: 1px solid var(--mk-bd); border-radius: 14px; padding: 6px 20px 20px; box-shadow: 0 3px 12px rgba(11, 42, 74, .07); }
+.mk-form .mk-principal { width: 100%; }
+.mk-aviso { padding: 11px 16px; border-radius: 10px; margin: 12px 0; font-weight: 600; border-left: 5px solid var(--mk-az); background: #e6f0fa; color: var(--mk-nv); }
+.mk-aviso.mk-exito { background: #e6f4ea; color: #14602e; border-color: var(--mk-ok); }
+.mk-aviso.mk-error { background: #fdeaea; color: #8e2a20; border-color: var(--mk-mal); }
+.mk-resultado { background: var(--mk-nv); color: #fff; border-radius: 14px; padding: 18px 20px; }
+.mk-resultado small { display: block; margin-top: 6px; color: #b8cde4; }
+.mk-grande { font-size: 1.5rem; font-weight: 700; overflow-wrap: anywhere; }
+.mk-equivale { margin-top: 10px; color: var(--mk-suave); min-height: 1.2em; }
+
+.mk-tabla-caja { background: #fff; border: 1px solid var(--mk-bd); border-radius: 12px; overflow: auto; }
+.mk-tabla { width: 100%; border-collapse: collapse; font-size: .93rem; }
+.mk-tabla th { background: var(--mk-nv); color: #fff; padding: 10px 12px; text-align: left; white-space: nowrap; }
+.mk-tabla td { padding: 9px 12px; border-bottom: 1px solid #e6ebf2; white-space: nowrap; }
+.mk-tabla tbody tr:nth-child(even) td { background: #f7f9fc; }
+.mk-tabla th.mk-der { text-align: right; }
+
+.mk-bloque { background: #fff; border: 1px solid var(--mk-bd); border-radius: 14px; padding: 4px 18px 18px; margin-bottom: 16px; }
+#mk-lector, #mk-lector-archivo { max-width: 360px; margin: 12px 0; }
+#mk-lector-archivo { display: none; }
+.mk-comercios { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+.mk-comercio { display: flex; gap: 14px; align-items: center; border: 1px solid var(--mk-bd); border-radius: 12px; padding: 12px; }
+.mk-comercio img { width: 120px; height: 120px; flex: none; background: #fff; border-radius: 8px; }
+.mk-comercio small { display: block; color: var(--mk-suave); margin: 2px 0 10px; }
+.mk-pago .mk-form { max-width: 520px; }
+.mk-datos-comercio { border-left: 5px solid var(--mk-oro); padding-left: 12px; margin: 14px 0 4px; }
+.mk-datos-comercio h3 { margin: 2px 0; }
+.mk-confirmar { background: #fff8e1; border: 1.5px solid var(--mk-oro); border-radius: 12px; padding: 14px 16px; margin-top: 14px; max-width: 520px; }
+.mk-confirmar .mk-principal { margin-top: 0; }
+.mk-comprobante { background: #fff; border: 1.5px dashed var(--mk-az); border-radius: 12px; padding: 14px 18px; max-width: 520px; }
+.mk-linea { display: flex; justify-content: space-between; gap: 12px; padding: 5px 0; border-bottom: 1px solid #edf1f6; }
+.mk-linea span { color: var(--mk-suave); }
+.mk-linea strong { text-align: right; overflow-wrap: anywhere; }
+
+.mk-agencias { display: grid; gap: 16px; }
+.mk-mapa { height: 52vh; min-height: 320px; border-radius: 14px; border: 1px solid var(--mk-bd); z-index: 0; }
+.mk-lado { display: grid; gap: 10px; align-content: start; }
+.mk-lista { list-style: none; margin: 0; padding: 0; max-height: 280px; overflow: auto; display: grid; gap: 6px; }
+.mk-lista button { width: 100%; text-align: left; background: #fff; border: 1.5px solid var(--mk-bd); color: var(--mk-tx); font-weight: 400; display: grid; }
+.mk-lista button[aria-pressed="true"] { border-color: var(--mk-az); background: #e6f0fa; }
+.mk-lista small, .mk-ruta small { display: block; color: var(--mk-suave); font-weight: 400; }
+.mk-rutas { border: 0; padding: 0; margin: 4px 0 0; display: grid; gap: 8px; }
+.mk-rutas legend { color: var(--mk-suave); font-size: .9rem; margin-bottom: 6px; }
+.mk-ruta { display: flex; align-items: center; gap: 10px; margin: 0 !important; padding: 10px 12px; border: 1.5px solid var(--mk-bd); border-radius: 10px; font-weight: 600; cursor: pointer; }
+.mk-ruta > span:nth-of-type(1) { flex: 1; }
+.mk-ruta input { width: auto; min-height: 0; }
+.mk-pin { width: 22px; height: 22px; background: var(--mk-az); border: 3px solid #fff; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 2px 6px rgba(0, 0, 0, .4); }
+.mk-pin.mk-elegida { background: var(--mk-oro); }
+.mk-pin.mk-yo { background: var(--mk-mal); border-radius: 50%; transform: none; }
+
+@media (min-width: 900px) {
+  .mk-doble { grid-template-columns: minmax(300px, 420px) 1fr; }
+  .mk-agencias { grid-template-columns: 360px 1fr; }
+  .mk-mapa { height: 68vh; }
+}
+@media (prefers-reduced-motion: reduce) { .mk-raiz * { transition: none !important; animation: none !important; } }
+.mk-raiz [hidden] { display: none !important; }

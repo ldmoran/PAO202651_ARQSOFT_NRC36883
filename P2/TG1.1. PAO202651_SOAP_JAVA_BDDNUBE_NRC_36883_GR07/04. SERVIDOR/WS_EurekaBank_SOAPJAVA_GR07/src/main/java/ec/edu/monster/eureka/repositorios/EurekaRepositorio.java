@@ -135,7 +135,7 @@ public class EurekaRepositorio {
         mover(List.of(new Paso(origen, "009", false, destino), new Paso(destino, "008", true, origen)), importe, empleado);
     }
 
-    private record Paso(String cuenta, String tipo, boolean ingreso, String referencia) {
+    record Paso(String cuenta, String tipo, boolean ingreso, String referencia) {
     }
 
     /** Aplica todos los pasos o ninguno: si uno falla se deshace todo. */
@@ -169,7 +169,7 @@ public class EurekaRepositorio {
         }
     }
 
-    private void aplicar(Connection cn, Paso p, BigDecimal importe, String empleado) throws SQLException {
+    void aplicar(Connection cn, Paso p, BigDecimal importe, String empleado) throws SQLException {
         BigDecimal saldo;
         int contador;
         try (PreparedStatement ps = cn.prepareStatement(
