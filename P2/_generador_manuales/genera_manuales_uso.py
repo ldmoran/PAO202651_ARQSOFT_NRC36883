@@ -107,6 +107,13 @@ def titulo_portada(d):
 
 
 def reemplazos(d):
+    for t in d.tables:
+        for r in t.rows:
+            for c in r.cells:
+                for pp in c.paragraphs:
+                    if pp.text.strip() == "Base de datos local":
+                        for run in pp.runs:
+                            run.text = run.text.replace("Base de datos local", "Base de datos en la nube (Amazon RDS)")
     for p in d.paragraphs:
         for viejo, nuevo in (("base de datos local", f"base de datos {MOTOR} en Amazon RDS (nube)"),):
             if viejo in p.text:
