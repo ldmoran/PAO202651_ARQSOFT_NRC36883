@@ -57,7 +57,12 @@
   .eb-contenido { padding: 16px 14px 30px; }
 }
 
-/* Con 6 opciones en el menu inferior (mashup) en pantallas muy angostas */
+/* La opcion activa conserva su color aunque el dedo deje el hover pegado (pantallas tactiles) */
+.eb-nav.activo, .eb-nav.activo:hover:not(:disabled) { background: var(--oro); color: var(--nv); }
+/* Con 6 opciones en el menu inferior (mashup) en pantallas muy angostas: el menu se desplaza y el boton de salir siempre se ve */
 @media (max-width: 520px) {
-  .eb-nav { font-size: .75rem; padding: 10px 2px; }
+  .eb-menu nav { overflow-x: auto; min-width: 0; scrollbar-width: none; }
+  .eb-menu nav::-webkit-scrollbar { display: none; }
+  .eb-nav { flex: 0 0 auto; white-space: nowrap; font-size: .8rem; padding: 10px 9px; }
+  .eb-salir { white-space: nowrap; }
 }

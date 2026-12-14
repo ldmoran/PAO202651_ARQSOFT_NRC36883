@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence"
+             xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+             xsi:schemaLocation="https://jakarta.ee/xml/ns/persistence https://jakarta.ee/xml/ns/persistence/persistence_3_0.xsd"
+             version="3.0">
+
+    <!--
+        Unidad de persistencia de EurekaBank (Hibernate ORM + Jakarta Persistence).
+        Aqui NO van la URL, el usuario ni la clave de la base: JpaUtil los toma de las variables de entorno
+        MASHUP_DB_URL, MASHUP_DB_USER y MASHUP_DB_PASSWORD, para no guardar secretos en el codigo.
+    -->
+    <persistence-unit name="eurekabankPU" transaction-type="RESOURCE_LOCAL">
+        <provider>org.hibernate.jpa.HibernatePersistenceProvider</provider>
+
+        <class>com.eurekabank.model.Cliente</class>
+        <class>com.eurekabank.model.Usuario</class>
+        <class>com.eurekabank.model.Cuenta</class>
+        <class>com.eurekabank.model.Movimiento</class>
+        <class>com.eurekabank.model.Establecimiento</class>
+        <class>com.eurekabank.model.CodigoQr</class>
+        <class>com.eurekabank.model.Pago</class>
+        <class>com.eurekabank.model.Agencia</class>
+        <class>com.eurekabank.model.Auditoria</class>
+        <exclude-unlisted-classes>true</exclude-unlisted-classes>
+
+        <properties>
+            <property name="hibernate.show_sql" value="false"/>
+            <property name="hibernate.format_sql" value="false"/>
+            <property name="hibernate.jdbc.batch_size" value="20"/>
+            <property name="hibernate.order_inserts" value="true"/>
+            <property name="hibernate.query.fail_on_pagination_over_collection_fetch" value="true"/>
+            <!-- Si el servidor de aplicaciones arranca esta unidad por su cuenta, que no abra conexiones. -->
+            <property name="hibernate.boot.allow_jdbc_metadata_access" value="false"/>
+            <property name="hibernate.dialect" value="org.hibernate.dialect.MySQLDialect"/>
+        </properties>
+    </persistence-unit>
+</persistence>

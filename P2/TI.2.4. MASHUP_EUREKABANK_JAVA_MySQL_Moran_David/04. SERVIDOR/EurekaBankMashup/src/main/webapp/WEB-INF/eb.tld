@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<taglib xmlns="https://jakarta.ee/xml/ns/jakartaee"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="https://jakarta.ee/xml/ns/jakartaee https://jakarta.ee/xml/ns/jakartaee/web-jsptaglibrary_3_0.xsd"
+        version="3.0">
+    <description>Funciones de formato de EurekaBank</description>
+    <tlib-version>1.0</tlib-version>
+    <short-name>eb</short-name>
+    <uri>https://eurekabank.example/tags</uri>
+
+    <function>
+        <name>numero</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String numero(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <name>dinero</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String dinero(java.math.BigDecimal, java.lang.String)</function-signature>
+    </function>
+    <function>
+        <name>tasa</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String tasa(java.math.BigDecimal)</function-signature>
+    </function>
+    <function>
+        <name>fechaHora</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String fechaHora(java.time.LocalDateTime)</function-signature>
+    </function>
+    <function>
+        <name>fecha</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String fecha(java.time.LocalDate)</function-signature>
+    </function>
+    <function>
+        <name>fechaDeHora</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String fechaDeHora(java.time.LocalDateTime)</function-signature>
+    </function>
+    <function>
+        <name>iniciales</name>
+        <function-class>com.eurekabank.util.Formato</function-class>
+        <function-signature>java.lang.String iniciales(java.lang.String)</function-signature>
+    </function>
+</taglib>

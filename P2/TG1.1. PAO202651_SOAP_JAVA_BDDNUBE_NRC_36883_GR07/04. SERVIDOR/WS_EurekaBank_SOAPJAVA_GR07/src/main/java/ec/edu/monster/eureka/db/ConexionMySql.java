@@ -6,6 +6,7 @@ import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
 import java.util.Properties;
+import java.util.logging.Logger;
 
 /**
  * Conexion a MySQL en la nube (Amazon RDS, esquema "eurekabank").
@@ -51,6 +52,43 @@ public class ConexionMySql implements FuenteDatos {
         } catch (ClassNotFoundException e) {
             throw new SQLException("No se encuentra el driver de MySQL", e);
         }
-        return DriverManager.getConnection(url, usuario, clave);
+        try {
+            Properties propiedades = new Properties();
+            propiedades.setProperty("user", usuario);
+            propiedades.setProperty("password", clave);
+            // Algunos servidores de aplicaciones (Payara) definen un certificado de cliente propio con -Djavax.net.ssl.keyStore y el conector
+            // de MySQL lo presentaria a Amazon RDS, que lo rechaza (unknown_ca). Con un almacen vacio propio no se envia ningun certificado de cliente.
+            String vacio = almacenVacio();
+            if (vacio != null) {
+                propiedades.setProperty("clientCertificateKeyStoreUrl", vacio);
+                propiedades.setProperty("clientCertificateKeyStoreType", "PKCS12");
+                propiedades.setProperty("clientCertificateKeyStorePassword", "eureka");
+            }
+            return DriverManager.getConnection(url, propiedades);
+        } catch (SQLException e) {
+            // Se registra la causa (sin la clave) para poder diagnosticar problemas de conexion con la nube.
+            StringBuilder causas = new StringBuilder();
+            for (Throwable t = e; t != null; t = t.getCause()) {
+                causas.append(causas.length() == 0 ? "" : " <- ").append(t.getClass().getSimpleName()).append(": ").append(t.getMessage());
+            }
+            Logger.getLogger("eureka.db").warning("No se pudo conectar a la base de datos con el usuario '" + usuario + "' (clave "
+                    + (clave.isEmpty() ? "VACIA" : "definida") + "): " + causas);
+            throw e;
+        }
+    }
+
+    private static String almacenVacio() {
+        try {
+            java.io.File f = java.io.File.createTempFile("eureka-sin-certificado", ".p12");
+            f.deleteOnExit();
+            java.security.KeyStore ks = java.security.KeyStore.getInstance("PKCS12");
+            ks.load(null, null);
+            try (java.io.OutputStream out = new java.io.FileOutputStream(f)) {
+                ks.store(out, "eureka".toCharArray());
+            }
+            return f.toURI().toString();
+        } catch (Exception e) {
+            return null;
+        }
     }
 }

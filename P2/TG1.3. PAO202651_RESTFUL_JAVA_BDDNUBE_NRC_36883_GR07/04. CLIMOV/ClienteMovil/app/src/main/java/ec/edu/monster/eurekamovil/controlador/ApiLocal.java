@@ -8,8 +8,11 @@ import ec.edu.monster.eurekamovil.modelo.Resultado;
 import ec.edu.monster.eurekamovil.modelo.RestClient;
 import java.net.URI;
 import java.net.URLDecoder;
+import java.nio.charset.StandardCharsets;
+import java.util.Base64;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Atiende las llamadas de la interfaz (mismas rutas del cliente web: sesion, login, salir, cuentas, movimientos, tipos y operar)
@@ -29,6 +32,9 @@ public class ApiLocal {
     }
 
     private static final Gson JSON = new Gson();
+    /** Rutas del mashup que se reenvian al servidor; cualquier otra se rechaza. */
+    private static final Pattern MASHUP = Pattern.compile("conversion(/monedas)?|agencias|establecimientos|pagos-qr|qr/[0-9a-fA-F-]{36}(/png)?");
+    private static final Pattern CONSULTA_SEGURA = Pattern.compile("[A-Za-z0-9=&%.,_-]*");
     private RestClient cliente;
     private String usuario = "";
 
@@ -63,6 +69,9 @@ public class ApiLocal {
                 case "operar":
                     return operar(cuerpo);
                 default:
+                    if (MASHUP.matcher(ruta).matches() && CONSULTA_SEGURA.matcher(consulta).matches()) {
+                        return mashup(metodo, ruta, consulta, cuerpo);
+                    }
                     return new Respuesta(404, texto(mensaje(false, "Recurso no encontrado")));
             }
         } catch (SinSesion e) {
@@ -72,6 +81,23 @@ public class ApiLocal {
         } catch (Exception e) {
             return new Respuesta(500, texto(mensaje(false, "Error inesperado")));
         }
+    }
+
+    /** Conversion de moneda, pago con QR y agencias: se reenvian a la API REST con la sesion del usuario. */
+    private Respuesta mashup(String metodo, String ruta, String consulta, String cuerpo) {
+        boolean pago = ruta.equals("pagos-qr");
+        if (!"GET".equals(metodo) && !(pago && "POST".equals(metodo))) {
+            return new Respuesta(405, texto(mensaje(false, "Método no permitido")));
+        }
+        RestClient.Cruda r = cliente().reenviar(metodo, ruta + (consulta.isEmpty() ? "" : "?" + consulta), cuerpo);
+        if (r.tipo.startsWith("image/")) {
+            // los QR viajan como base64 dentro de un JSON: la interfaz arma el data URL
+            if (r.estado != 200) {
+                return new Respuesta(r.estado, texto(mensaje(false, "El código QR no es válido o ya no está vigente")));
+            }
+            return new Respuesta(200, "{\"png\":\"" + Base64.getEncoder().encodeToString(r.cuerpo) + "\"}");
+        }
+        return new Respuesta(r.estado, new String(r.cuerpo, StandardCharsets.UTF_8));
     }
 
     private static String cad(JsonObject o, String campo) {

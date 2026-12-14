@@ -43,13 +43,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddAdditionalAssemblies(typeof(SesionCliente).Assembly);
 
-// Imagen PNG del QR de un establecimiento (no lleva datos del usuario, solo el codigo publico del comercio).
-app.MapGet("/mashup/qr/{token}/png", async (string token) =>
-{
-    if (!System.Text.RegularExpressions.Regex.IsMatch(token, "^[0-9a-fA-F-]{36}$")) return Results.NotFound();
-    var (doc, error) = await new SoapClient(SoapClient.UrlConfigurada()).Operacion("imagenQr", ("codigo", token));
-    var b64 = doc?.Descendants().FirstOrDefault(e => e.Name.LocalName == "png")?.Value.Trim();
-    return error != null || string.IsNullOrEmpty(b64) ? Results.NotFound() : Results.File(Convert.FromBase64String(b64), "image/png");
-});
-
 app.Run();

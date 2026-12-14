@@ -197,12 +197,20 @@
     });
     const btnArchivo = h("label", { for: "mk-archivo", clase: "mk-sec mk-boton-etiqueta", texto: "Subir una foto del QR" });
 
+    // El QR llega por URL (clientes con servidor web propio) o, si el cliente define ctx.imagenQr, como data URL (apps Blazor y moviles).
+    function imagenQr(e) {
+      const img = h("img", { alt: "Código QR de " + e.nombre, width: 140, height: 140, loading: "lazy" });
+      if (ctx.imagenQr) ctx.imagenQr(e.token).then((u) => { if (u) img.src = u; });
+      else img.src = ctx.base + "qr/" + e.token + "/png";
+      return img;
+    }
+
     // Comercios de demostracion: el empleado puede mostrar o imprimir su QR y usarlo.
     const tarjetas = h("div", { clase: "mk-comercios" });
     if (comercios.estado === 200) {
       for (const e of comercios.datos) {
         tarjetas.append(h("article", { clase: "mk-comercio" },
-          h("img", { src: ctx.base + "qr/" + e.token + "/png", alt: "Código QR de " + e.nombre, width: 140, height: 140, loading: "lazy" }),
+          imagenQr(e),
           h("div", null, h("strong", { texto: e.nombre }), h("small", { texto: "Cobra en " + e.moneda + " · cuenta " + e.cuenta }),
             h("button", { type: "button", clase: "mk-sec", texto: "Usar este QR", onclick: () => identificar("EUREKABANK|PAY|" + e.token) }))));
       }

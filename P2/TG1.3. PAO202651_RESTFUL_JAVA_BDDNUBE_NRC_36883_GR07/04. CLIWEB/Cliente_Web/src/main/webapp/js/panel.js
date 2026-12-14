@@ -170,7 +170,11 @@ function vistaOperar() {
 
 function pintar() {
   document.querySelectorAll(".eb-nav").forEach((b) => b.classList.toggle("activo", Number(b.dataset.seccion) === seccion));
+  // Si la seccion del mashup ya se dibujo (o se esta dibujando), no se vuelve a montar: evita que se duplique cuando la carga
+  // inicial termina despues de que el usuario ya hizo clic en la seccion.
+  if (seccion >= 3 && cont.dataset.mk === String(seccion)) return;
   cont.replaceChildren();
+  if (seccion >= 3) cont.dataset.mk = String(seccion); else delete cont.dataset.mk;
   if (seccion >= 3) {
     EurekaMashup.montar(cont, SECCIONES_MASHUP[seccion - 3], { api, base: "api/", sesionTermino: () => irA("index.html") });
     return;

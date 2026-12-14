@@ -42,12 +42,4 @@ app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode()
     .AddAdditionalAssemblies(typeof(SesionCliente).Assembly);
 
-// Imagen PNG del QR de un establecimiento (no lleva datos del usuario, solo el codigo publico del comercio).
-app.MapGet("/mashup/qr/{token}/png", async (string token) =>
-{
-    if (!System.Text.RegularExpressions.Regex.IsMatch(token, "^[0-9a-fA-F-]{36}$")) return Results.NotFound();
-    var r = await new RestClient(RestClient.UrlConfigurada()).Reenviar(HttpMethod.Get, $"api/qr/{token}/png", null);
-    return r.Estado == 200 ? Results.File(r.Cuerpo, r.Tipo) : Results.StatusCode(r.Estado);
-});
-
 app.Run();

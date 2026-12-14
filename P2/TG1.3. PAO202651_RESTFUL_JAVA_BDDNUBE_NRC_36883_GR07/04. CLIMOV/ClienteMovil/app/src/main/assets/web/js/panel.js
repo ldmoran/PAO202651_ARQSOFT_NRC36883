@@ -1,4 +1,5 @@
-// Panel de EurekaBank: Cuentas, Movimientos y Operar (mismo diseno de TG1.2).
+// Panel de EurekaBank: Cuentas, Movimientos y Operar (mismo diseno de TG1.2) y, del mashup, Conversion, Pago QR y Agencias (js/mashup.js).
+const SECCIONES_MASHUP = ["conversion", "pago", "agencias"];
 const cont = document.getElementById("contenido");
 let seccion = 0;
 let cuentas = [];
@@ -47,7 +48,7 @@ async function cargarMovimientos() {
 async function ir(i) {
   seccion = i;
   avisar("", "");
-  if (i === 1) await cargarMovimientos(); else await cargarCuentas();
+  if (i === 1) await cargarMovimientos(); else if (i < 3) await cargarCuentas();
   pintar();
 }
 
@@ -169,7 +170,20 @@ function vistaOperar() {
 
 function pintar() {
   document.querySelectorAll(".eb-nav").forEach((b) => b.classList.toggle("activo", Number(b.dataset.seccion) === seccion));
+  // Si la seccion del mashup ya se dibujo (o se esta dibujando), no se vuelve a montar: evita que se duplique cuando la carga
+  // inicial termina despues de que el usuario ya hizo clic en la seccion.
+  if (seccion >= 3 && cont.dataset.mk === String(seccion)) return;
   cont.replaceChildren();
+  if (seccion >= 3) cont.dataset.mk = String(seccion); else delete cont.dataset.mk;
+  if (seccion >= 3) {
+    // En el movil no hay servidor web: el QR llega por el puente nativo como base64 y se muestra como data URL.
+    const imagenQr = NATIVO ? async (token) => {
+      const r = await api("qr/" + token + "/png");
+      return r.estado === 200 && r.datos && r.datos.png ? "data:image/png;base64," + r.datos.png : "";
+    } : undefined;
+    EurekaMashup.montar(cont, SECCIONES_MASHUP[seccion - 3], { api, imagenQr, base: "api/", sesionTermino: () => irA("index.html") });
+    return;
+  }
   if (aviso.texto) {
     const a = el("div", "eb-aviso " + aviso.clase, aviso.texto);
     a.setAttribute("role", "status");

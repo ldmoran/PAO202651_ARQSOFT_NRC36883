@@ -1,0 +1,8 @@
+:root { --nv: #0b2a4a; --az: #0f5c99; --oro: #f2b01e; --fd: #f3f6fa; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; background: var(--fd); color: #1f2937; }
+.barra { position: sticky; top: 0; z-index: 1000; display: flex; align-items: center; gap: .75rem; padding: .7rem .9rem; background: var(--nv); color: #fff; }
+.barra small { display: block; color: #9db4cc; font-size: .75rem; }
+.barra button { border: 0; background: transparent; color: #fff; font-size: 1.5rem; line-height: 1; padding: .2rem .5rem; border-radius: 8px; }
+.barra button:active { background: #123c66; }
+main { padding: .9rem; max-width: 760px; margin: 0 auto; }

@@ -7,6 +7,8 @@
     <link rel="stylesheet" href="css/monster.css">
     <link rel="stylesheet" href="css/eureka.css">
     <link rel="stylesheet" href="css/web.css">
+    <link rel="stylesheet" href="lib/leaflet/leaflet.css">
+    <link rel="stylesheet" href="css/mashup.css">
 </head>
 <body>
 <div class="eb-app">
@@ -16,6 +18,9 @@
             <button type="button" class="eb-nav activo" data-seccion="0">Cuentas</button>
             <button type="button" class="eb-nav" data-seccion="1">Movimientos</button>
             <button type="button" class="eb-nav" data-seccion="2">Operar</button>
+            <button type="button" class="eb-nav" data-seccion="3">Conversión</button>
+            <button type="button" class="eb-nav" data-seccion="4">Pago QR</button>
+            <button type="button" class="eb-nav" data-seccion="5">Agencias</button>
         </nav>
         <div class="eb-pie">
             <div class="eb-usuario" id="usuarioActual"></div>
@@ -25,6 +30,9 @@
 
     <section class="eb-contenido" id="contenido"></section>
 </div>
+<script src="lib/leaflet/leaflet.js"></script>
+<script src="lib/html5-qrcode/html5-qrcode.min.js"></script>
+<script src="js/mashup.js"></script>
 <script src="js/comun.js"></script>
 <script src="js/panel.js"></script>
 </body>

@@ -18,6 +18,13 @@ namespace ClienteMovil
 
             builder.Services.AddMauiBlazorWebView();
             builder.Services.AgregarClienteEureka(UrlServidorEmulador);
+
+            // Mashup (conversion, pago QR y agencias) en el menu del panel
+            var enlaces = new EnlacesMenu();
+            enlaces.Enlaces.Add(("Conversión", "/mashup/conversion"));
+            enlaces.Enlaces.Add(("Pago QR", "/mashup/pago"));
+            enlaces.Enlaces.Add(("Agencias", "/mashup/agencias"));
+            builder.Services.AddSingleton(enlaces);
 #if DEBUG
             builder.Logging.AddDebug();
 #endif

@@ -2,6 +2,7 @@ package ec.edu.monster.eurekabank.movil.vista;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.Canvas;
 import android.graphics.Paint;
@@ -146,8 +147,8 @@ public class MainActivity extends Activity {
         nav.setBackgroundColor(Color.WHITE);
         nav.setElevation(dp(8));
         nav.setPadding(dp(6), dp(4), dp(6), dp(4));
-        String[] nombresNav = {"Cuentas", "Movimientos", "Operar"};
-        int[] iconosNav = {3, 4, 2};
+        String[] nombresNav = {"Cuentas", "Movim.", "Operar", "Conversión", "Pago QR", "Agencias"};
+        int[] iconosNav = {3, 4, 2, 5, 1, 0};
         itemsNav = new LinearLayout[nombresNav.length];
         for (int i = 0; i < nombresNav.length; i++) {
             final int seccion = i;
@@ -160,10 +161,18 @@ public class MainActivity extends Activity {
             item.addView(new Icono(this, iconosNav[i], GRIS, 0, false), ilp);
             TextView t = new TextView(this);
             t.setText(nombresNav[i]);
-            t.setTextSize(11);
+            t.setTextSize(10);
             t.setGravity(Gravity.CENTER);
+            t.setSingleLine(true);
             item.addView(t);
-            item.setOnClickListener(v -> mostrarSeccion(seccion));
+            // las 3 ultimas son el mashup: se abren en su propia pantalla
+            item.setOnClickListener(v -> {
+                if (seccion >= 3) {
+                    abrirMashup(seccion - 3);
+                } else {
+                    mostrarSeccion(seccion);
+                }
+            });
             itemsNav[i] = item;
             LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1);
             nlp.setMargins(dp(3), 0, dp(3), 0);
@@ -171,6 +180,15 @@ public class MainActivity extends Activity {
         }
         raiz.addView(nav);
         return raiz;
+    }
+
+    private void abrirMashup(int i) {
+        if (usuarioActual == null) {
+            return;
+        }
+        Intent intent = new Intent(this, MashupActivity.class);
+        intent.putExtra(MashupActivity.EXTRA_SECCION, new String[] {"conversion", "pago", "agencias"}[i]);
+        startActivity(intent);
     }
 
     private void mostrarSeccion(int i) {

@@ -87,6 +87,47 @@ public class RestClient {
         throw errorDe(r);
     }
 
+    /** Respuesta sin interpretar: estado, cuerpo en bytes (JSON o imagen) y tipo de contenido. */
+    public static final class Cruda {
+        public final int estado;
+        public final byte[] cuerpo;
+        public final String tipo;
+
+        public Cruda(int estado, byte[] cuerpo, String tipo) {
+            this.estado = estado;
+            this.cuerpo = cuerpo;
+            this.tipo = tipo == null ? "" : tipo;
+        }
+    }
+
+    /** Reenvia tal cual una llamada al servidor (conversion, pagos con QR, agencias del mashup). */
+    public Cruda reenviar(String metodo, String ruta, String cuerpoJson) {
+        HttpURLConnection connection = null;
+        try {
+            connection = (HttpURLConnection) URI.create(baseUrl + ruta).toURL().openConnection();
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(20000);
+            connection.setRequestMethod(metodo);
+            if (cuerpoJson != null && !cuerpoJson.isEmpty()) {
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                try (OutputStream output = connection.getOutputStream()) {
+                    output.write(cuerpoJson.getBytes(StandardCharsets.UTF_8));
+                }
+            }
+            int status = connection.getResponseCode();
+            InputStream response = status >= 400 ? connection.getErrorStream() : connection.getInputStream();
+            byte[] bytes = response == null ? new byte[0] : leerBytes(response);
+            return new Cruda(status, bytes, connection.getContentType());
+        } catch (IOException e) {
+            throw new ErrorServicio("No se pudo conectar con el servidor (" + baseUrl + "). Verifique que esté en ejecución.");
+        } finally {
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ HTTP
     private static class Respuesta {
         final int estado;
@@ -133,13 +174,17 @@ public class RestClient {
     }
 
     private static String leer(InputStream input) throws IOException {
+        return new String(leerBytes(input), StandardCharsets.UTF_8);
+    }
+
+    private static byte[] leerBytes(InputStream input) throws IOException {
         try (InputStream stream = input; ByteArrayOutputStream output = new ByteArrayOutputStream()) {
             byte[] buffer = new byte[4096];
             int count;
             while ((count = stream.read(buffer)) != -1) {
                 output.write(buffer, 0, count);
             }
-            return new String(output.toByteArray(), StandardCharsets.UTF_8);
+            return output.toByteArray();
         }
     }
 
