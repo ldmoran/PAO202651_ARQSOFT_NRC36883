@@ -1,0 +1,34 @@
+AEROLINEAS CONDOR - SOAP JAVA + MySQL EN LA NUBE (GR07)
+Copiar y pegar en PowerShell.
+
+PASO 0. En AWS, la instancia MySQL debe estar "Disponible" y su grupo de seguridad permitir su IP en el 3306.
+
+PASO 1. Base de datos (solo la primera vez):
+cd "C:\Users\User\OneDrive\Desktop\8VO SEMESTRE\Arquitectura\P2\Prueba_Parcial\P.2.1 PAO202651_VIAJECITOS_SOAP_JAVA_NRC36883_GR07"
+.\instalar-bd-nube.ps1
+
+PASO 2. Servidor (deja el Web Service corriendo en Payara):
+.\ejecutar-servidor-nube.ps1
+
+PASO 3. Cliente web:
+cd "C:\Users\User\OneDrive\Desktop\8VO SEMESTRE\Arquitectura\P2\Prueba_Parcial\P.2.1 PAO202651_VIAJECITOS_SOAP_JAVA_NRC36883_GR07\04. CLIWEB\ClienteWeb"
+mvn -q clean package
+& "C:\Users\User\Payara_Server\bin\asadmin.bat" deploy --force=true target\CLIWEB_Aerolineas_SOAPJAVA_GR07.war
+Abrir: http://localhost:8080/CLIWEB_Aerolineas_SOAPJAVA_GR07/
+(otra compu en la misma red: cambiar localhost por la IP de este PC)
+
+PASO 4. Cliente de escritorio:
+cd "C:\Users\User\OneDrive\Desktop\8VO SEMESTRE\Arquitectura\P2\Prueba_Parcial\P.2.1 PAO202651_VIAJECITOS_SOAP_JAVA_NRC36883_GR07\04. CLIESC\ClienteEscritorio"
+mvn -q clean package dependency:copy-dependencies
+java -cp "target\ClienteEscritorio.jar;target\dependency\*" ec.edu.monster.viajecitos.ClienteEscritorio
+
+PASO 5. Cliente de consola:
+cd "C:\Users\User\OneDrive\Desktop\8VO SEMESTRE\Arquitectura\P2\Prueba_Parcial\P.2.1 PAO202651_VIAJECITOS_SOAP_JAVA_NRC36883_GR07\04. CLICON\ClienteConsola"
+mvn -q clean package
+java -cp target\ClienteConsola.jar ec.edu.monster.viajecitos.ClienteConsola
+
+PASO 6. Movil: instalar 04. CLIMOV\ClienteMovil-Viajecitos.apk, y en "Servidor (avanzado)" escribir la IP del PC
+(comando ipconfig). El celular y el PC en la misma red. Puerto 8080 abierto en el firewall.
+En el emulador la direccion es 10.0.2.2
+
+USUARIOS DE DEMOSTRACION (clave Condor2026!): dmoran (ADMIN), amiranda, gvivanco (AGENTE)
